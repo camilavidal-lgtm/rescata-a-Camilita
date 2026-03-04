@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Rescátame ❤️</title>
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:black;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+}
+
+h1{
+  position:absolute;
+  width:100%;
+  top:10px;
+}
+
+#game{
+  position:relative;
+  width:100%;
+  height:100vh;
+}
+
+#player{
+  width:50px;
+  height:50px;
+  background:red;
+  position:absolute;
+  bottom:0;
+  left:50px;
+}
+
+#obstacle{
+  width:40px;
+  height:60px;
+  background:white;
+  position:absolute;
+  bottom:0;
+  right:0;
+  animation: move 3s linear infinite;
+}
+
+@keyframes move{
+  from{ right:-40px; }
+  to{ right:100%; }
+}
+
+#goal{
+  display:none;
+  font-size:30px;
+  margin-top:40vh;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Supera los obstáculos para estar junto a Camila ❤️</h1>
+
+<div id="game">
+  <div id="player"></div>
+  <div id="obstacle"></div>
+</div>
+
+<div id="goal">
+  💖 Lo lograste. Nada puede separarnos. Te amo infinito 💖
+</div>
+
+<script>
+let player = document.getElementById("player");
+let obstacle = document.getElementById("obstacle");
+let goal = document.getElementById("goal");
+
+let jumping = false;
+let gameTime = 0;
+
+document.addEventListener("keydown", function(e){
+  if(e.code === "Space" && !jumping){
+    jump();
+  }
+});
+
+function jump(){
+  jumping = true;
+  let height = 0;
+  let up = setInterval(function(){
+    if(height >= 150){
+      clearInterval(up);
+      let down = setInterval(function(){
+        if(height <= 0){
+          clearInterval(down);
+          jumping = false;
+        }
+        height -= 5;
+        player.style.bottom = height + "px";
+      },20);
+    }
+    height += 5;
+    player.style.bottom = height + "px";
+  },20);
+}
+
+let checkCollision = setInterval(function(){
+  let playerBottom = parseInt(window.getComputedStyle(player).getPropertyValue("bottom"));
+  let obstacleLeft = parseInt(window.getComputedStyle(obstacle).getPropertyValue("right"));
+
+  if(obstacleLeft > window.innerWidth - 120 && obstacleLeft < window.innerWidth - 70 && playerBottom < 50){
+    alert("Te atrapó un obstáculo 😭 intenta otra vez");
+    location.reload();
+  }
+},10);
+
+let timer = setInterval(function(){
+  gameTime++;
+  if(gameTime > 15){
+    obstacle.style.animation = "none";
+    obstacle.style.display = "none";
+    document.getElementById("game").style.display = "none";
+    goal.style.display = "block";
+    clearInterval(timer);
+  }
+},1000);
+</script>
+
+</body>
+</html>
